@@ -1,0 +1,411 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&display=swap');
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Google Fonts ─────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+
+    /* ── Brand Palette ────────────────────────────────── */
+    --saffron-50:  #fff8ed;
+    --saffron-100: #fef0d4;
+    --saffron-200: #fddc9f;
+    --saffron-400: #fab840;
+    --saffron-500: #f59e0b;
+    --saffron-600: #d97706;
+    --saffron-700: #b45309;
+
+    --indigo-50:  #eef2ff;
+    --indigo-100: #e0e7ff;
+    --indigo-500: #6366f1;
+    --indigo-600: #4f46e5;
+    --indigo-700: #4338ca;
+    --indigo-900: #1e1b4b;
+
+    --emerald-50:  #ecfdf5;
+    --emerald-100: #d1fae5;
+    --emerald-500: #10b981;
+    --emerald-600: #059669;
+    --emerald-700: #047857;
+    --emerald-900: #064e3b;
+
+    --crimson: #e11d48;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ─── Animations ────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseSlow {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+@keyframes floatA {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(18px, -22px) scale(1.06); }
+  66%       { transform: translate(-14px, 12px) scale(0.95); }
+}
+@keyframes floatB {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%       { transform: translate(-20px, 18px) rotate(8deg); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes badgePop {
+  0%   { transform: scale(0.8); opacity: 0; }
+  70%  { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ─── Animation Utilities ───────────────────────────────────────────── */
+.animate-fade-in       { animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-fade-in-scale { animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-slide-in-right{ animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-slide-in-up   { animation: slideInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-pulse-slow    { animation: pulseSlow 2.5s ease-in-out infinite; }
+.animate-float-a       { animation: floatA 7s ease-in-out infinite; }
+.animate-float-b       { animation: floatB 9s ease-in-out infinite; }
+.animate-spin-slow     { animation: spinSlow 18s linear infinite; }
+.animate-badge-pop     { animation: badgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.animate-gradient      {
+  background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* ─── Custom Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(0,0,0,0.12); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.22); }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* ─── Background Textures ───────────────────────────────────────────── */
+/* Classic dot grid */
+.bg-dots {
+  background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1.5px, transparent 0);
+  background-size: 28px 28px;
+}
+.dark .bg-dots {
+  background-image: radial-gradient(rgba(63, 63, 70, 0.18) 1.5px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Fine grid */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Hero noise grain overlay */
+.bg-noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ─── Hero Gradient Mesh ─────────────────────────────────────────────── */
+.hero-mesh {
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(253, 220, 159, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 10%, rgba(199, 210, 254, 0.40) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 90%, rgba(167, 243, 208, 0.25) 0%, transparent 60%),
+    #fafaf9;
+}
+
+/* ─── Section-Specific Backgrounds ─────────────────────────────────── */
+/* Workflow section — deep indigo canvas */
+.section-indigo {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 50%, rgba(79, 70, 229, 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 85% 30%, rgba(99, 102, 241, 0.10) 0%, transparent 55%),
+    #1e1b4b;
+}
+
+/* Simulator section — emerald teal gradient */
+.section-emerald {
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 20%, rgba(16, 185, 129, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 10% 80%, rgba(5, 150, 105, 0.10) 0%, transparent 55%),
+    #f0fdf4;
+}
+
+/* Values section — saffron warm */
+.section-saffron {
+  background:
+    radial-gradient(ellipse 80% 60% at 90% 10%, rgba(245, 158, 11, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 5% 80%, rgba(251, 191, 36, 0.12) 0%, transparent 55%),
+    #fffbeb;
+}
+
+/* Job board — slate midnight */
+.section-slate {
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(99, 102, 241, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(16, 185, 129, 0.10) 0%, transparent 55%),
+    #0f172a;
+}
+
+/* Contact section — warm charcoal */
+.section-warm {
+  background:
+    radial-gradient(ellipse 70% 60% at 0% 100%, rgba(245, 158, 11, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(99, 102, 241, 0.10) 0%, transparent 55%),
+    #18181b;
+}
+
+/* ─── Glass Cards ───────────────────────────────────────────────────── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.glass-card-dark {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.glass-card-indigo {
+  background: rgba(30, 27, 75, 0.7);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* ─── Shimmer Text ──────────────────────────────────────────────────── */
+.text-shimmer {
+  background: linear-gradient(
+    120deg,
+    #f59e0b 0%,
+    #fbbf24 25%,
+    #ffffff 50%,
+    #fbbf24 75%,
+    #f59e0b 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+
+/* ─── Badge Styles ──────────────────────────────────────────────────── */
+.badge-hot {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.badge-new {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.badge-urgent {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.badge-zone {
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ─── Floating Orbs (decorative) ────────────────────────────────────── */
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* ─── Premium CRM App Shadows & Borders ─────────────────────────────── */
+.premium-card {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(228, 228, 231, 0.7);
+  backdrop-filter: blur(12px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.premium-card:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 24px rgba(99, 102, 241, 0.07);
+}
+.dark .premium-card {
+  background-color: rgba(24, 24, 27, 0.65);
+  border: 1px solid rgba(63, 63, 70, 0.45);
+  backdrop-filter: blur(12px);
+}
+.dark .premium-card:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.06);
+}
+
+/* Glassmorphism panel */
+.glass-panel {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.88);
+  border-left: 1px solid rgba(228, 228, 231, 0.7);
+}
+.dark .glass-panel {
+  background: rgba(9, 9, 11, 0.78);
+  border-left: 1px solid rgba(63, 63, 70, 0.45);
+}
+
+/* ─── Form Components ───────────────────────────────────────────────── */
+.form-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  outline: none;
+  transition: all 0.15s ease-in-out;
+  background-color: white;
+  border: 1px solid rgb(228, 228, 231);
+  color: rgb(9, 9, 11);
+}
+.form-input:focus {
+  border-color: rgb(99, 102, 241);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+.dark .form-input {
+  background-color: rgb(18, 18, 18);
+  border-color: rgb(39, 39, 42);
+  color: white;
+}
+.dark .form-input:focus {
+  border-color: rgb(16, 185, 129);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+/* ─── Landing Page Typography Scale ────────────────────────────────── */
+.display-font { font-family: var(--font-display); }
+
+/* ─── Diagonal Section Dividers ────────────────────────────────────── */
+.clip-diagonal-down {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%);
+  padding-bottom: 5rem;
+}
+.clip-diagonal-up {
+  clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 100%);
+  padding-top: 5rem;
+}
+
+/* ─── Status Pills ──────────────────────────────────────────────────── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 9999px;
+}
+
+/* ─── Job Board Card Hover ──────────────────────────────────────────── */
+.job-card {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+/* ─── Testimonial Card ──────────────────────────────────────────────── */
+.testimonial-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(12px);
+}
+
+/* ─── Quick-Request Form Step Indicator ─────────────────────────────── */
+.step-active {
+  background: #4f46e5;
+  color: white;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+}
+.step-done {
+  background: #10b981;
+  color: white;
+}
+.step-inactive {
+  background: rgba(228, 228, 231, 0.6);
+  color: #71717a;
+}
