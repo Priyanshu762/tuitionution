@@ -13,18 +13,16 @@ import {
   FileCheck, 
   BarChart3, 
   Terminal,
-  Sun,
-  Moon,
-  Monitor
+  LogOut
 } from 'lucide-react';
 
 import { useNavigate, useLocation } from 'react-router-dom';
+import { BRAND_CONFIG } from '../config/branding';
 
 export default function Sidebar() {
   const { 
-    theme, 
-    setTheme, 
-    role
+    role,
+    logout
   } = useContext(AppContext);
 
   const navigate = useNavigate();
@@ -92,10 +90,10 @@ export default function Sidebar() {
       <div className="h-16 px-6 border-b border-zinc-900 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-base shadow-lg shadow-emerald-500/10">
-            TU
+            {BRAND_CONFIG.appShortName}
           </div>
           <div>
-            <span className="text-white font-extrabold text-sm tracking-tight block leading-none">TuitionUtion</span>
+            <span className="text-white font-extrabold text-sm tracking-tight block leading-none">{BRAND_CONFIG.appName}</span>
             <span className="text-[10px] text-zinc-500 font-bold block mt-0.5 uppercase tracking-wider">Enterprise CRM</span>
           </div>
         </div>
@@ -139,34 +137,19 @@ export default function Sidebar() {
         ))}
       </div>
 
-      {/* Theme Settings & Version Footer */}
+      {/* Logout & Version Footer */}
       <div className="p-4 border-t border-zinc-900 flex items-center justify-between gap-2.5">
         <div className="text-[10px] text-zinc-600 font-bold uppercase tracking-wider">
           v3.4.1 (Stable)
         </div>
-        <div className="flex bg-zinc-900/60 rounded-lg p-0.5 border border-zinc-800 shrink-0">
-          <button
-            onClick={() => setTheme('light')}
-            className={`p-1.5 rounded-md transition-all cursor-pointer ${theme === 'light' ? 'bg-zinc-800 text-emerald-400 shadow-sm border border-zinc-700/50' : 'text-zinc-500 hover:text-zinc-300'}`}
-            title="Light Mode"
-          >
-            <Sun className="h-3.5 w-3.5" />
-          </button>
-          <button
-            onClick={() => setTheme('dark')}
-            className={`p-1.5 rounded-md transition-all cursor-pointer ${theme === 'dark' ? 'bg-zinc-800 text-emerald-400 shadow-sm border border-zinc-700/50' : 'text-zinc-500 hover:text-zinc-300'}`}
-            title="Dark Mode"
-          >
-            <Moon className="h-3.5 w-3.5" />
-          </button>
-          <button
-            onClick={() => setTheme('system')}
-            className={`p-1.5 rounded-md transition-all cursor-pointer ${theme === 'system' ? 'bg-zinc-800 text-emerald-400 shadow-sm border border-zinc-700/50' : 'text-zinc-500 hover:text-zinc-300'}`}
-            title="System Mode"
-          >
-            <Monitor className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          onClick={logout}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-800 hover:border-rose-900/40 hover:bg-rose-950/10 text-zinc-500 hover:text-rose-400 text-xs font-bold transition-all cursor-pointer shadow-sm"
+          title="Logout"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
   );

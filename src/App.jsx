@@ -1,6 +1,9 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { AppProvider, AppContext } from './context/AppContext';
+import { BRAND_CONFIG } from './config/branding';
+
+const STORAGE_PREFIX = BRAND_CONFIG.appName.toLowerCase().replace(/[^a-z0-9]/g, '');
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import CommandCenter from './components/CommandCenter';
@@ -20,12 +23,16 @@ import ActivityHistory from './modules/ActivityHistory';
 import { 
   Sparkles, ShieldCheck, Mail, DollarSign, ArrowRight, CheckCircle2, Users2, X, AlertCircle,
   BookOpen, GraduationCap, Calendar, Phone, MapPin, Send, Check, ArrowUpRight, Award, Globe,
-  Star, Zap, Target, TrendingUp, Building2, ChevronRight, Timer, BadgeCheck
+  Star, Zap, Target, TrendingUp, Building2, ChevronRight, Timer, BadgeCheck, Copy
 } from 'lucide-react';
 
 function LandingPage() {
   const { role, setRole, isLoggedIn, showToast } = useContext(AppContext);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = BRAND_CONFIG.appName;
+  }, []);
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -129,7 +136,7 @@ function LandingPage() {
       showToast("Please fill in all required fields.", "error");
       return;
     }
-    showToast("Thank you! Your inquiry has been logged. Our admissions counselor will contact you via WhatsApp shortly.", "success");
+    showToast("Thank you! Your inquiry has been logged. Our admissions counselor will contact you shortly.", "success");
     setFormSubmitted(true);
     setTimeout(() => {
       setContactForm({
@@ -153,10 +160,9 @@ function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-zinc-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-5 h-18 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg">TU</div>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg">{BRAND_CONFIG.appShortName}</div>
             <div>
-              <span className="text-zinc-900 font-black text-base tracking-tight block leading-tight">TuitionUtion</span>
-              <span className="text-[9px] text-amber-600 font-bold block uppercase tracking-[0.14em]">Shiksha · Sabhyata · Sanskaar</span>
+              <span className="text-zinc-900 font-black text-base tracking-tight block leading-tight">{BRAND_CONFIG.appName}</span>
             </div>
           </div>
           <nav className="hidden md:flex items-center gap-6">
@@ -206,17 +212,8 @@ function LandingPage() {
                 <br /> In 15 Minutes.
               </h1>
 
-              {/* Sanskrit tagline */}
-              <div className="inline-flex items-center gap-3 py-3 px-5 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50/60">
-                <div className="w-1.5 h-8 bg-gradient-to-b from-amber-400 to-orange-500 rounded-full" />
-                <div>
-                  <p className="text-base font-black text-amber-900 tracking-wide display-font">"शिक्षा, सभ्यता, संस्कार"</p>
-                  <p className="text-[10px] text-amber-700 font-semibold uppercase tracking-widest">Education · Civility · Values</p>
-                </div>
-              </div>
-
               <p className="text-sm md:text-base text-zinc-600 leading-relaxed max-w-xl">
-                AI-matched tutors for K-12, IIT-JEE, NEET & competitive exams. Verified credentials, transparent fees, and zero compromise on character. Serving <strong className="text-zinc-900">Noida · Delhi NCR · Ghaziabad</strong>.
+                AI-matched tutors for K-12, IIT-JEE, NEET & competitive exams. Verified credentials, transparent fees, and zero compromise on character. Serving <strong className="text-zinc-900">{BRAND_CONFIG.zones}</strong>.
               </p>
             </div>
 
@@ -350,7 +347,7 @@ function LandingPage() {
               Fill in your child's needs and our AI finds top-3 verified tutors from your area — immediately, with full credentials displayed.
             </p>
             <div className="space-y-3 pt-2">
-              {['Submit class, subject, budget','AI ranks nearest tutors by score','Demo scheduled via WhatsApp','Accept & enroll — no fees'].map((s, i) => (
+              {['Submit class, subject, budget','AI ranks nearest tutors by score','Demo scheduled via SMS/Call','Accept & enroll — no fees'].map((s, i) => (
                 <div key={s} className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-indigo-500 border border-indigo-400 text-white text-[10px] font-black flex items-center justify-center shrink-0">{i+1}</span>
                   <span className="text-xs text-indigo-200 font-medium">{s}</span>
@@ -374,7 +371,7 @@ function LandingPage() {
                   {label:"Class / Grade", placeholder:"e.g. Class 10 CBSE", type:"text"},
                   {label:"Subjects Needed", placeholder:"e.g. Maths, Science", type:"text"},
                   {label:"Monthly Budget", placeholder:"e.g. ₹6,000 – ₹10,000", type:"text"},
-                  {label:"Your WhatsApp", placeholder:"+91 98765 43210", type:"tel"},
+                  {label:"Your Contact No.", placeholder:"+91 98765 43210", type:"tel"},
                   {label:"Preferred Zone", placeholder:"e.g. Sector 62, Noida", type:"text"},
                 ].map(f => (
                   <div key={f.label} className="space-y-1">
@@ -385,7 +382,7 @@ function LandingPage() {
                 ))}
               </div>
               <button
-                onClick={() => showToast("Request logged! Our counselor will contact you via WhatsApp within 15 minutes.", "success")}
+                onClick={() => showToast("Request logged! Our counselor will contact you within 15 minutes.", "success")}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-zinc-900 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/30 flex items-center justify-center gap-2 cursor-pointer">
                 <Zap className="w-4 h-4" />
                 Find My Tutor — Instant Match
@@ -425,7 +422,7 @@ function LandingPage() {
                 {[
                   {n:1, t:'Submit Tuition Inquiry', d:'Specify class (K-12, IIT-JEE), subject, budget, preferred mode.', icon:<Mail className="w-3.5 h-3.5 text-indigo-400"/>},
                   {n:2, t:'AI Score-Based Matching', d:'Our engine ranks tutors by proximity, expertise, and past acceptance rates.', icon:<Sparkles className="w-3.5 h-3.5 text-indigo-500"/>},
-                  {n:3, t:'Schedule Trial Demo Class', d:'1-hour free trial via WhatsApp coordination. Flexible timing.', icon:<Calendar className="w-3.5 h-3.5 text-indigo-400"/>},
+                  {n:3, t:'Schedule Trial Demo Class', d:'1-hour free trial via SMS/Phone coordination. Flexible timing.', icon:<Calendar className="w-3.5 h-3.5 text-indigo-400"/>},
                   {n:4, t:'Permanent Enrollment', d:'On acceptance: student profile activated, no upfront fee charged.', icon:<CheckCircle2 className="w-3.5 h-3.5 text-emerald-500"/>},
                 ].map(step => (
                   <div key={step.n} className="relative">
@@ -497,7 +494,7 @@ function LandingPage() {
             <div className="bg-white rounded-3xl p-6 shadow-2xl shadow-emerald-900/10 border border-emerald-100">
               <div className="flex justify-between items-center pb-4 border-b border-zinc-100 mb-4">
                 <div>
-                  <span className="text-[9px] text-zinc-400 font-extrabold uppercase tracking-wider block">TuitionUtion AI Output</span>
+                  <span className="text-[9px] text-zinc-400 font-extrabold uppercase tracking-wider block">{BRAND_CONFIG.appName} AI Output</span>
                   <h3 className="font-black text-zinc-900 text-base">Tutor Match Card</h3>
                 </div>
                 <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
@@ -558,7 +555,7 @@ function LandingPage() {
             <h2 className="text-3xl md:text-4xl font-black text-white leading-tight display-font">
               The Smarter Way to <span className="text-shimmer">Build Your Teaching Career</span>
             </h2>
-            <p className="text-sm text-zinc-400">Join 2,400+ verified educators already earning through TuitionUtion's verified placement network.</p>
+            <p className="text-sm text-zinc-400">Join 2,400+ verified educators already earning through {BRAND_CONFIG.appName}'s verified placement network.</p>
           </div>
 
           {/* Benefit cards */}
@@ -725,7 +722,7 @@ function LandingPage() {
                   </select>
                 </div>
               </div>
-              <button onClick={() => showToast("3 coaching centres found near you! Check your WhatsApp for details and fee structures.", "success")}
+              <button onClick={() => showToast("3 coaching centres found near you! Check your messages for details and fee structures.", "success")}
                 className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-extrabold text-sm transition-all shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 cursor-pointer">
                 <Building2 className="w-4 h-4"/>
                 Find Coaching Centres Near Me
@@ -737,7 +734,7 @@ function LandingPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════
-          PHILOSOPHY — "Shiksha, Sabhyata, Sanskaar" — Light Warm
+          PHILOSOPHY — Core Principles — Light Warm
       ══════════════════════════════════════════════════════════════ */}
       <section id="values" className="bg-gradient-to-b from-amber-50/20 via-white to-zinc-50/40 border-t border-zinc-100 py-20 md:py-28">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
@@ -751,21 +748,20 @@ function LandingPage() {
           </div>
           <div className="lg:col-span-7 space-y-8 text-left">
             <div className="space-y-2">
-              <span className="text-[10px] text-amber-600 font-extrabold uppercase tracking-widest">Our Cultural Foundation</span>
+              <span className="text-[10px] text-amber-600 font-extrabold uppercase tracking-widest">Our Principles</span>
               <h2 className="text-3xl md:text-4xl font-black text-zinc-900 leading-tight display-font">
-                शिक्षा · सभ्यता · संस्कार
+                Our Core Philosophy
               </h2>
-              <p className="text-base text-amber-700 font-semibold italic display-font">Shiksha · Sabhyata · Sanskaar</p>
               <p className="text-sm text-zinc-500">Beyond syllabus scores — we build complete human beings.</p>
             </div>
             <div className="space-y-5">
               {[
-                {devanagari:'शि', title:'Shiksha — Academic Excellence', color:'bg-indigo-50 border-indigo-100 text-indigo-700', desc:'Mastery of concepts, exam preparation, and critical thinking — delivered by subject specialists verified at every tier.'},
-                {devanagari:'स', title:'Sabhyata — Civil Character', color:'bg-emerald-50 border-emerald-100 text-emerald-700', desc:'Respectfulness, discipline, and constructive habits. Our tutors model decorum in every interaction.'},
-                {devanagari:'सं', title:'Sanskaar — Rooted Values', color:'bg-amber-50 border-amber-100 text-amber-700', desc:'Gratitude, integrity, and social responsibility form the bedrock of how we select and train every educator on the platform.'},
+                {icon:<BookOpen className="w-5 h-5"/>, title:'Academic Excellence', color:'bg-indigo-50 border-indigo-100 text-indigo-700', desc:'Mastery of concepts, exam preparation, and critical thinking — delivered by subject specialists verified at every tier.'},
+                {icon:<ShieldCheck className="w-5 h-5"/>, title:'Character Development', color:'bg-emerald-50 border-emerald-100 text-emerald-700', desc:'Respectfulness, discipline, and constructive habits. Our tutors model decorum in every interaction.'},
+                {icon:<Award className="w-5 h-5"/>, title:'Professional Integrity', color:'bg-amber-50 border-amber-100 text-amber-700', desc:'Gratitude, integrity, and professional responsibility form the bedrock of how we select and train every educator on the platform.'},
               ].map(p => (
                 <div key={p.title} className="flex gap-4 items-start">
-                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center font-black text-xl shrink-0 ${p.color}`}>{p.devanagari}</div>
+                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center font-black shrink-0 ${p.color}`}>{p.icon}</div>
                   <div className="space-y-1">
                     <h3 className="font-extrabold text-sm text-zinc-800">{p.title}</h3>
                     <p className="text-xs text-zinc-500 leading-relaxed">{p.desc}</p>
@@ -795,7 +791,7 @@ function LandingPage() {
             <div className="space-y-4">
               {[
                 {icon:<Phone className="w-4 h-4 text-amber-400"/>, l:'Admissions Helpline', v:'+91 800-TUITION (884-8466)'},
-                {icon:<Mail className="w-4 h-4 text-indigo-400"/>, l:'Official Email', v:'admissions@tuitionution.com'},
+                {icon:<Mail className="w-4 h-4 text-indigo-400"/>, l:'Official Email', v:'admissions@' + BRAND_CONFIG.domain},
                 {icon:<MapPin className="w-4 h-4 text-emerald-400"/>, l:'Headquarters', v:'Level 4, Tech Plaza, Sector 62, Noida, UP'},
               ].map(c => (
                 <div key={c.l} className="flex items-center gap-3.5 p-3.5 rounded-xl bg-zinc-800/50 border border-zinc-700/50">
@@ -817,9 +813,25 @@ function LandingPage() {
                   <div className="w-16 h-16 rounded-full bg-emerald-900/50 border border-emerald-500/30 flex items-center justify-center">
                     <Check className="w-8 h-8 text-emerald-400"/>
                   </div>
-                  <div>
-                    <h3 className="text-base font-black text-white">Enquiry Logged Successfully!</h3>
-                    <p className="text-xs text-zinc-400 max-w-sm mx-auto mt-1.5">Our counselor will contact you via WhatsApp within 15 minutes. Welcome to TuitionUtion.</p>
+                  <div className="space-y-4 w-full">
+                    <div className="space-y-1">
+                      <h3 className="text-base font-black text-white">Enquiry Logged Successfully!</h3>
+                      <p className="text-xs text-zinc-400 max-w-sm mx-auto">Our counselor will contact you within 15 minutes. Welcome to {BRAND_CONFIG.appName}.</p>
+                    </div>
+                    <div className="pt-2 flex flex-wrap justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const msg = `*New Tuition Enquiry* 📚\n\n*Name:* ${contactForm.name}\n*Role:* ${contactForm.role}\n*Phone:* ${contactForm.phone}\n*Subject:* ${contactForm.subject || 'N/A'}\n*Message:* ${contactForm.message}`;
+                          navigator.clipboard.writeText(msg);
+                          showToast("Copied details to clipboard!", "success");
+                        }}
+                        className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold transition-all border border-zinc-700/60 flex items-center justify-center gap-1.5 cursor-pointer w-full max-w-xs"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy Details
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -827,7 +839,7 @@ function LandingPage() {
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       {l:"Full Name", ph:"Rahul Gupta", type:"text", key:"name", req:true},
-                      {l:"WhatsApp No.", ph:"+91 98765 43210", type:"tel", key:"phone", req:true},
+                      {l:"Contact Number", ph:"+91 98765 43210", type:"tel", key:"phone", req:true},
                       {l:"Email Address", ph:"rahul@mail.com", type:"email", key:"email"},
                       {l:"Subject / Course", ph:"Class 12 Physics, JEE", type:"text", key:"subject"},
                     ].map(f => (
@@ -872,11 +884,11 @@ function LandingPage() {
       <footer className="bg-zinc-950 border-t border-zinc-800 py-8">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-indigo-600 flex items-center justify-center text-white font-black text-xs">TU</div>
-            <span className="text-zinc-400 font-bold text-xs">TuitionUtion Technologies Inc.</span>
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-indigo-600 flex items-center justify-center text-white font-black text-xs">{BRAND_CONFIG.appShortName}</div>
+            <span className="text-zinc-400 font-bold text-xs">{BRAND_CONFIG.appName} Technologies Inc.</span>
           </div>
           <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest text-center">
-            © 2026 · Shiksha · Sabhyata · Sanskaar · Noida, India
+            {BRAND_CONFIG.copyright}
           </p>
           <div className="flex gap-4">
             {['Privacy','Terms','Support'].map(l => <a key={l} href="#" className="text-[10px] text-zinc-600 hover:text-zinc-400 font-bold transition-colors">{l}</a>)}
@@ -890,7 +902,7 @@ function LoginPage() {
   const { role, setRole, isLoggedIn, setIsLoggedIn, showToast } = useContext(AppContext);
   const navigate = useNavigate();
   
-  const [email, setEmail] = useState(role === 'Teacher' ? 'aarav.sharma@tuitionution.com' : 'admin@tuitionution.com');
+  const [email, setEmail] = useState(role === 'Teacher' ? 'aarav.sharma@' + BRAND_CONFIG.domain : 'admin@' + BRAND_CONFIG.domain);
   const [password, setPassword] = useState('••••••••');
 
   useEffect(() => {
@@ -905,16 +917,16 @@ function LoginPage() {
 
   useEffect(() => {
     if (role === 'Teacher') {
-      setEmail('aarav.sharma@tuitionution.com');
+      setEmail('aarav.sharma@' + BRAND_CONFIG.domain);
     } else {
-      setEmail('admin@tuitionution.com');
+      setEmail('admin@' + BRAND_CONFIG.domain);
     }
   }, [role]);
 
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     setIsLoggedIn(true);
-    localStorage.setItem('tuitionution_logged_in', 'true');
+    localStorage.setItem(`${STORAGE_PREFIX}_logged_in`, 'true');
     showToast("Session booted successfully!", "success");
     if (role === 'Teacher') {
       navigate('/marketplace');
@@ -928,16 +940,16 @@ function LoginPage() {
       {/* Brand */}
       <div className="flex items-center gap-2 mb-6 text-left">
         <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm">
-          TU
+          {BRAND_CONFIG.appShortName}
         </div>
-        <span className="text-white font-extrabold text-base tracking-tight">TuitionUtion</span>
+        <span className="text-white font-extrabold text-base tracking-tight">{BRAND_CONFIG.appName}</span>
       </div>
 
       {/* Form Container */}
       <div className="w-full max-w-sm p-6 rounded-2xl bg-zinc-900/50 border border-zinc-900 shadow-2xl space-y-5 backdrop-blur-md">
         <div className="space-y-1 text-left">
           <h2 className="font-black text-white text-base tracking-tight">Access Secure Dashboard</h2>
-          <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">TuitionUtion Single Sign-on</p>
+          <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">{BRAND_CONFIG.appName} Single Sign-on</p>
         </div>
 
         <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">

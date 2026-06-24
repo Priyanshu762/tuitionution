@@ -1,24 +1,25 @@
 import React, { createContext, useState, useEffect } from 'react';
 import { generateMockData } from '../data/mockGenerator';
+import { BRAND_CONFIG } from '../config/branding';
+
+const STORAGE_PREFIX = BRAND_CONFIG.appName.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
   const [data, setData] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return localStorage.getItem('tuitionution_logged_in') === 'true';
+    return localStorage.getItem(`${STORAGE_PREFIX}_logged_in`) === 'true';
   });
   const [activeTab, setActiveTab] = useState('Dashboard');
   const [role, setRole] = useState(() => {
-    return localStorage.getItem('tuitionution_role') || 'Super Admin';
+    return localStorage.getItem(`${STORAGE_PREFIX}_role`) || 'Super Admin';
   });
 
   useEffect(() => {
-    localStorage.setItem('tuitionution_role', role);
+    localStorage.setItem(`${STORAGE_PREFIX}_role`, role);
   }, [role]);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('tuitionution_theme') || 'dark';
-  });
+  const [theme, setTheme] = useState('light');
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [currentEnquiryId, setCurrentEnquiryId] = useState(null);
   const [currentTeacherId, setCurrentTeacherId] = useState(null);
@@ -41,7 +42,7 @@ export const AppProvider = ({ children }) => {
     setToasts(prev => prev.filter(t => t.id !== id));
   };
   const [crmStages, setCrmStages] = useState(() => {
-    const saved = localStorage.getItem('tuitionution_stages');
+    const saved = localStorage.getItem(`${STORAGE_PREFIX}_stages`);
     return saved ? JSON.parse(saved) : ['New', 'Contacted', 'Teacher Searching', 'Demo Scheduled', 'Demo Completed', 'Accepted', 'Rejected', 'Closed'];
   });
 
@@ -87,41 +88,11 @@ export const AppProvider = ({ children }) => {
     ]);
   }, []);
 
-  // Sync theme to document body
+  // Sync theme to document body (forcing light mode)
   useEffect(() => {
     const root = window.document.documentElement;
-    localStorage.setItem('tuitionution_theme', theme);
-    
-    const applyTheme = () => {
-      if (theme === 'dark') {
-        root.classList.add('dark');
-      } else if (theme === 'light') {
-        root.classList.remove('dark');
-      } else if (theme === 'system') {
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (systemPrefersDark) {
-          root.classList.add('dark');
-        } else {
-          root.classList.remove('dark');
-        }
-      }
-    };
-
-    applyTheme();
-
-    if (theme === 'system') {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      const listener = (e) => {
-        if (e.matches) {
-          root.classList.add('dark');
-        } else {
-          root.classList.remove('dark');
-        }
-      };
-      mediaQuery.addEventListener('change', listener);
-      return () => mediaQuery.removeEventListener('change', listener);
-    }
-  }, [theme]);
+    root.classList.remove('dark');
+  }, []);
 
   // Helper to add activity logs
   const logActivity = (type, description, user, linkId, category) => {
@@ -199,7 +170,7 @@ export const AppProvider = ({ children }) => {
         id: `m-init-${fullEnq.id}`,
         sender: 'system',
         type: 'whatsapp',
-        text: `Hello ${enq.parentName}, thank you for contacting TuitionUtion. We have received your enquiry for ${enq.studentName} (Class: ${enq.classLevel}, Subject: ${enq.subject}). A counselor will contact you shortly.`,
+        text: `Hello ${enq.parentName}, thank you for contacting ${BRAND_CONFIG.appName}. We have received your enquiry for ${enq.studentName} (Class: ${enq.classLevel}, Subject: ${enq.subject}). A counselor will contact you shortly.`,
         timestamp: new Date().toISOString(),
         status: 'read'
       }
@@ -251,8 +222,36 @@ export const AppProvider = ({ children }) => {
   const assignTeacher = (enqId, teacherId) => {
     if (!data) return;
     const teacher = data.teachers.find(t => t.id === teacherId);
+    if (!teacher) return;
     
     setData(prev => {
+      const enq = prev.enquiries.find(e => e.id === enqId);
+      if (!enq) return prev;
+      
+      const parentPhoneKey = enq.phone.replace(/\s+/g, '');
+      const teacherPhoneKey = teacher.phone.replace(/\s+/g, '');
+      
+      const parentMsgText = `Hello! We have shortlisted and assigned tutor ${teacher.name} for ${enq.studentName}'s tutoring requirement in ${enq.subject} (${enq.classLevel}). We will contact you shortly to schedule a trial class.`;
+      const teacherMsgText = `Hello ${teacher.name}! You have been assigned to a new tutoring request for student ${enq.studentName} (${enq.classLevel} - ${enq.subject}). Mode: ${enq.mode}, Budget: ₹${enq.budget.toLocaleString()}/mo. Please let us know your availability so we can coordinate a trial class.`;
+
+      const parentMsg = {
+        id: `m-assigned-parent-${Date.now()}`,
+        sender: 'counselor',
+        type: 'whatsapp',
+        text: parentMsgText,
+        timestamp: new Date().toISOString(),
+        status: 'sent'
+      };
+
+      const teacherMsg = {
+        id: `m-assigned-teacher-${Date.now()}`,
+        sender: 'counselor',
+        type: 'whatsapp',
+        text: teacherMsgText,
+        timestamp: new Date().toISOString(),
+        status: 'sent'
+      };
+
       const updatedEnqs = prev.enquiries.map(e => {
         if (e.id === enqId) {
           const updatedHistory = [
@@ -261,7 +260,14 @@ export const AppProvider = ({ children }) => {
               id: `comm-assign-${Date.now()}`,
               type: 'System',
               direction: 'Internal',
-              summary: `Assigned teacher ${teacher?.name} to this requirement`,
+              summary: `Assigned teacher ${teacher.name} to this requirement`,
+              timestamp: new Date().toISOString()
+            },
+            {
+              id: `comm-msg-assign-parent-${Date.now()}`,
+              type: 'WhatsApp',
+              direction: 'Outbound',
+              summary: parentMsgText.slice(0, 50) + '...',
               timestamp: new Date().toISOString()
             }
           ];
@@ -274,7 +280,16 @@ export const AppProvider = ({ children }) => {
         }
         return e;
       });
-      return { ...prev, enquiries: updatedEnqs };
+
+      const updatedChats = { ...prev.chats };
+      updatedChats[parentPhoneKey] = [...(updatedChats[parentPhoneKey] || []), parentMsg];
+      updatedChats[teacherPhoneKey] = [...(updatedChats[teacherPhoneKey] || []), teacherMsg];
+
+      return { 
+        ...prev, 
+        enquiries: updatedEnqs,
+        chats: updatedChats
+      };
     });
 
     logActivity("Teacher Assigned", `Tutor ${teacher?.name} assigned to enquiry ${enqId}`, role, enqId, "Matching");
@@ -301,14 +316,29 @@ export const AppProvider = ({ children }) => {
       notes: demoData.notes || 'Demo Class Scheduled.'
     };
 
-    const phoneKey = demoData.phone.replace(/\s+/g, '');
-    const newMsg = {
-      id: `m-demo-sched-${Date.now()}`,
-      sender: 'system',
+    const teacher = data.teachers.find(t => t.id === demoData.teacherId);
+    const parentPhoneKey = demoData.phone.replace(/\s+/g, '');
+    const teacherPhoneKey = teacher?.phone.replace(/\s+/g, '') || '';
+
+    const parentMsgText = `Hi! We have scheduled a trial class for ${demoData.studentName} with tutor ${demoData.teacherName}.\n\nSubject: ${demoData.subject}\nDate: ${demoData.date}\nTime: ${demoData.time}\nMode: ${demoData.mode}\n\nWe will connect with you after the trial to gather your feedback.`;
+    const teacherMsgText = `Hi ${demoData.teacherName}! A trial class has been scheduled for student ${demoData.studentName}.\n\nClass/Subject: ${demoData.classLevel} - ${demoData.subject}\nDate: ${demoData.date}\nTime: ${demoData.time}\nMode: ${demoData.mode}\n\nPlease be online or reach the location on time, and update us once done.`;
+
+    const parentMsg = {
+      id: `m-demo-sched-parent-${Date.now()}`,
+      sender: 'counselor',
       type: 'whatsapp',
-      text: `Demo Class Scheduled!\n\nTutor: ${demoData.teacherName}\nSubject: ${demoData.subject}\nDate: ${demoData.date}\nTime: ${demoData.time}\nMode: ${demoData.mode}\n\nOur coordinator will follow up post demo.`,
+      text: parentMsgText,
       timestamp: new Date().toISOString(),
-      status: 'read'
+      status: 'sent'
+    };
+
+    const teacherMsg = {
+      id: `m-demo-sched-teacher-${Date.now()}`,
+      sender: 'counselor',
+      type: 'whatsapp',
+      text: teacherMsgText,
+      timestamp: new Date().toISOString(),
+      status: 'sent'
     };
 
     setData(prev => {
@@ -320,7 +350,14 @@ export const AppProvider = ({ children }) => {
               id: `comm-demo-${Date.now()}`,
               type: 'WhatsApp',
               direction: 'Outbound',
-              summary: `Scheduled demo class with tutor ${demoData.teacherName} for ${demoData.date}`,
+              summary: `Scheduled trial with tutor ${demoData.teacherName} for ${demoData.date}`,
+              timestamp: new Date().toISOString()
+            },
+            {
+              id: `comm-msg-demo-parent-${Date.now()}`,
+              type: 'WhatsApp',
+              direction: 'Outbound',
+              summary: parentMsgText.slice(0, 50) + '...',
               timestamp: new Date().toISOString()
             }
           ];
@@ -334,16 +371,17 @@ export const AppProvider = ({ children }) => {
         return e;
       });
 
-      const currentChats = prev.chats[phoneKey] || [];
+      const updatedChats = { ...prev.chats };
+      updatedChats[parentPhoneKey] = [...(updatedChats[parentPhoneKey] || []), parentMsg];
+      if (teacherPhoneKey) {
+        updatedChats[teacherPhoneKey] = [...(updatedChats[teacherPhoneKey] || []), teacherMsg];
+      }
 
       return {
         ...prev,
         demos: [newDemo, ...prev.demos],
         enquiries: updatedEnqs,
-        chats: {
-          ...prev.chats,
-          [phoneKey]: [...currentChats, newMsg]
-        }
+        chats: updatedChats
       };
     });
 
@@ -355,135 +393,175 @@ export const AppProvider = ({ children }) => {
   const completeDemo = (demoId, outcome, notes) => {
     if (!data) return;
     
-    let demoRecord = null;
-    let enquiryRecord = null;
-
-    const updatedDemos = data.demos.map(d => {
-      if (d.id === demoId) {
-        demoRecord = { ...d, status: 'Completed', notes };
-        return demoRecord;
-      }
-      return d;
-    });
-
+    const demoRecord = data.demos.find(d => d.id === demoId);
     if (!demoRecord) return;
 
-    // Find and update enquiry
-    const updatedEnquiries = data.enquiries.map(e => {
-      if (e.id === demoRecord.enquiryId) {
-        let nextStatus = outcome === 'Accepted' ? 'Accepted' : 'Teacher Searching';
-        let updatedHistory = [
-          ...e.communicationHistory,
-          {
-            id: `comm-outcome-${Date.now()}`,
-            type: 'System',
-            direction: 'Internal',
-            summary: `Logged demo outcome: ${outcome}. Feedback: ${notes}`,
-            timestamp: new Date().toISOString()
-          }
-        ];
-        
-        enquiryRecord = {
-          ...e,
-          status: nextStatus,
-          // Clear assigned teacher if rejected so user can select another tutor
-          assignedTeacherId: outcome === 'Accepted' ? e.assignedTeacherId : null,
-          communicationHistory: updatedHistory,
-          demoHistory: e.demoHistory.map(dh => dh.id === demoId ? { ...dh, status: 'Completed', notes } : dh)
-        };
-        return enquiryRecord;
+    const teacher = data.teachers.find(t => t.id === demoRecord.teacherId);
+    const teacherPhoneKey = teacher?.phone.replace(/\s+/g, '') || '';
+
+    setData(prev => {
+      const targetEnq = prev.enquiries.find(e => e.id === demoRecord.enquiryId);
+      if (!targetEnq) return prev;
+
+      const parentPhoneKey = targetEnq.phone.replace(/\s+/g, '');
+      let nextStatus = outcome === 'Accepted' ? 'Accepted' : 'Teacher Searching';
+
+      let parentMsgText = '';
+      let teacherMsgText = '';
+
+      if (outcome === 'Accepted') {
+        parentMsgText = `Hi! We are glad to hear that the trial class with tutor ${demoRecord.teacherName} went well! We have successfully enrolled ${targetEnq.studentName} and created their official student profile. Welcome to Tuitioution!`;
+        teacherMsgText = `Hi ${demoRecord.teacherName}! Congratulations! The family of ${targetEnq.studentName} has accepted your trial. You are now officially assigned as their tutor. Enrollment is completed!`;
+      } else {
+        parentMsgText = `Hi. Thank you for sharing your feedback. We understand the trial class with tutor ${demoRecord.teacherName} did not meet your expectations. We are actively searching for a replacement tutor and will share recommendations shortly.`;
+        teacherMsgText = `Hi ${demoRecord.teacherName}. Feedback has been logged for your trial with student ${targetEnq.studentName}. The family has decided to look for another profile at this moment. We will contact you for future matching opportunities.`;
       }
-      return e;
+
+      const parentMsg = {
+        id: `m-demo-comp-parent-${Date.now()}`,
+        sender: 'counselor',
+        type: 'whatsapp',
+        text: parentMsgText,
+        timestamp: new Date().toISOString(),
+        status: 'sent'
+      };
+
+      const teacherMsg = {
+        id: `m-demo-comp-teacher-${Date.now()}`,
+        sender: 'counselor',
+        type: 'whatsapp',
+        text: teacherMsgText,
+        timestamp: new Date().toISOString(),
+        status: 'sent'
+      };
+
+      const updatedHistory = [
+        ...targetEnq.communicationHistory,
+        {
+          id: `comm-outcome-${Date.now()}`,
+          type: 'System',
+          direction: 'Internal',
+          summary: `Logged demo outcome: ${outcome}. Feedback: ${notes}`,
+          timestamp: new Date().toISOString()
+        },
+        {
+          id: `comm-msg-outcome-parent-${Date.now()}`,
+          type: 'WhatsApp',
+          direction: 'Outbound',
+          summary: parentMsgText.slice(0, 50) + '...',
+          timestamp: new Date().toISOString()
+        }
+      ];
+
+      const updatedEnquiries = prev.enquiries.map(e => {
+        if (e.id === demoRecord.enquiryId) {
+          return {
+            ...e,
+            status: nextStatus,
+            assignedTeacherId: outcome === 'Accepted' ? e.assignedTeacherId : null,
+            communicationHistory: updatedHistory,
+            demoHistory: e.demoHistory.map(dh => dh.id === demoId ? { ...dh, status: 'Completed', notes } : dh)
+          };
+        }
+        return e;
+      });
+
+      let updatedStudents = [...prev.students];
+      let updatedRevenue = [...prev.revenueRecords];
+      let updatedTeachers = prev.teachers.map(t => {
+        if (t.id === demoRecord.teacherId) {
+          const perf = t.performance || { totalDemos: 0, activeStudents: 0, revenueGenerated: 0, acceptanceRate: 0, rejections: 0 };
+          const comm = targetEnq.budget * 0.5;
+          return {
+            ...t,
+            activeClassesCount: outcome === 'Accepted' ? (t.activeClassesCount || 0) + 1 : (t.activeClassesCount || 0),
+            performance: {
+              ...perf,
+              totalDemos: perf.totalDemos + 1,
+              activeStudents: outcome === 'Accepted' ? perf.activeStudents + 1 : perf.activeStudents,
+              revenueGenerated: outcome === 'Accepted' ? perf.revenueGenerated + comm : perf.revenueGenerated,
+              rejections: outcome === 'Rejected' ? (perf.rejections || 0) + 1 : (perf.rejections || 0),
+              acceptanceRate: Math.round(
+                ((perf.totalDemos * (perf.acceptanceRate / 100) + (outcome === 'Accepted' ? 1 : 0)) / (perf.totalDemos + 1)) * 100
+              )
+            }
+          };
+        }
+        return t;
+      });
+
+      const matchedEnqRecord = updatedEnquiries.find(e => e.id === demoRecord.enquiryId);
+
+      if (outcome === 'Accepted' && matchedEnqRecord) {
+        const studentId = `STU-${20000 + prev.students.length + 1}`;
+        const newStudent = {
+          id: studentId,
+          enquiryId: matchedEnqRecord.id,
+          name: matchedEnqRecord.studentName,
+          parentName: matchedEnqRecord.parentName,
+          phone: matchedEnqRecord.phone,
+          whatsapp: matchedEnqRecord.whatsapp,
+          location: matchedEnqRecord.location,
+          subject: matchedEnqRecord.subject,
+          classLevel: matchedEnqRecord.classLevel,
+          board: matchedEnqRecord.board,
+          mode: matchedEnqRecord.mode,
+          budget: matchedEnqRecord.budget,
+          teacherId: demoRecord.teacherId,
+          teacherName: demoRecord.teacherName,
+          joinedDate: new Date().toISOString().split('T')[0],
+          feeStatus: 'Pending',
+          notes: `Joined post demo class ${demoRecord.id}.`,
+          documents: {
+            Photo: "Pending",
+            IDProof: "Pending",
+            ConsentForm: "Pending"
+          }
+        };
+        updatedStudents = [newStudent, ...updatedStudents];
+
+        const commission = matchedEnqRecord.budget * 0.5;
+        const revId = `REV-${50000 + prev.revenueRecords.length + 1}`;
+        const newRev = {
+          id: revId,
+          date: new Date().toISOString(),
+          enquiryId: matchedEnqRecord.id,
+          studentName: matchedEnqRecord.studentName,
+          tutorName: demoRecord.teacherName,
+          amount: commission,
+          type: 'Commission',
+          status: 'Collected',
+          paymentMethod: 'Bank Transfer'
+        };
+        updatedRevenue = [newRev, ...updatedRevenue];
+      }
+
+      const updatedChats = { ...prev.chats };
+      updatedChats[parentPhoneKey] = [...(updatedChats[parentPhoneKey] || []), parentMsg];
+      if (teacherPhoneKey) {
+        updatedChats[teacherPhoneKey] = [...(updatedChats[teacherPhoneKey] || []), teacherMsg];
+      }
+
+      return {
+        ...prev,
+        demos: prev.demos.map(d => d.id === demoId ? { ...d, status: 'Completed', notes } : d),
+        enquiries: updatedEnquiries,
+        students: updatedStudents,
+        revenueRecords: updatedRevenue,
+        teachers: updatedTeachers,
+        chats: updatedChats
+      };
     });
 
-    let updatedStudents = [...data.students];
-    let updatedRevenue = [...data.revenueRecords];
-    let updatedTeachers = [...data.teachers];
-
-    const teacher = updatedTeachers.find(t => t.id === demoRecord.teacherId);
-    
-    if (outcome === 'Accepted' && enquiryRecord) {
-      // 1. Create student profile
-      const studentId = `STU-${20000 + data.students.length + 1}`;
-      const newStudent = {
-        id: studentId,
-        enquiryId: enquiryRecord.id,
-        name: enquiryRecord.studentName,
-        parentName: enquiryRecord.parentName,
-        phone: enquiryRecord.phone,
-        whatsapp: enquiryRecord.whatsapp,
-        location: enquiryRecord.location,
-        subject: enquiryRecord.subject,
-        classLevel: enquiryRecord.classLevel,
-        board: enquiryRecord.board,
-        mode: enquiryRecord.mode,
-        budget: enquiryRecord.budget,
-        teacherId: demoRecord.teacherId,
-        teacherName: demoRecord.teacherName,
-        joinedDate: new Date().toISOString().split('T')[0],
-        feeStatus: 'Pending',
-        notes: `Joined post demo class ${demoRecord.id}.`,
-        documents: {
-          Photo: "Pending",
-          IDProof: "Pending",
-          ConsentForm: "Pending"
-        }
-      };
-      updatedStudents = [newStudent, ...updatedStudents];
-
-      // 2. Generate 50% commission
-      const commission = enquiryRecord.budget * 0.5;
-      const revId = `REV-${50000 + data.revenueRecords.length + 1}`;
-      const newRev = {
-        id: revId,
-        date: new Date().toISOString(),
-        enquiryId: enquiryRecord.id,
-        studentId: studentId,
-        studentName: enquiryRecord.studentName,
-        teacherId: demoRecord.teacherId,
-        teacherName: demoRecord.teacherName,
-        monthlyFee: enquiryRecord.budget,
-        commissionCollected: commission,
-        status: "Collected"
-      };
-      updatedRevenue = [newRev, ...updatedRevenue];
-
-      // 3. Update teacher performance metrics
-      if (teacher) {
-        teacher.performance = {
-          ...teacher.performance,
-          totalDemos: teacher.performance.totalDemos + 1,
-          activeStudents: teacher.performance.activeStudents + 1,
-          revenueGenerated: teacher.performance.revenueGenerated + commission,
-          acceptanceRate: Math.round(((teacher.performance.totalDemos * (teacher.performance.acceptanceRate / 100) + 1) / (teacher.performance.totalDemos + 1)) * 100)
-        };
-      }
-
-      logActivity("Student Joined", `Student ${enquiryRecord.studentName} enrolled successfully. Tutor ${demoRecord.teacherName} assigned permanently.`, role, enquiryRecord.id, "CRM");
-      logActivity("Commission Deducted", `₹${commission.toLocaleString()} platform commission recorded (50% of ₹${enquiryRecord.budget})`, role, revId, "Billing");
-      addNotification("Student Enrolled", `${enquiryRecord.studentName} accepted. Commission ₹${commission} collected.`, 'revenue');
+    const commissionAmount = demoRecord ? data.enquiries.find(e => e.id === demoRecord.enquiryId)?.budget * 0.5 : 0;
+    logActivity("Demo Completed", `Demo ${demoId} outcome: ${outcome}`, role, demoRecord.enquiryId, "Operations");
+    if (outcome === 'Accepted') {
+      logActivity("Student Joined", `Student enrolled. Tutor ${demoRecord.teacherName} assigned.`, role, demoRecord.enquiryId, "CRM");
+      logActivity("Commission Deducted", `₹${commissionAmount.toLocaleString()} platform commission recorded`, role, `REV-${Date.now()}`, "Billing");
+      addNotification("Student Enrolled", `Demo accepted. Commission collected.`, 'revenue');
     } else {
-      // Rejected
-      if (teacher) {
-        teacher.performance = {
-          ...teacher.performance,
-          totalDemos: teacher.performance.totalDemos + 1,
-          rejections: teacher.performance.rejections + 1,
-          acceptanceRate: Math.round(((teacher.performance.totalDemos * (teacher.performance.acceptanceRate / 100)) / (teacher.performance.totalDemos + 1)) * 100)
-        };
-      }
-      logActivity("Teacher Rejected", `Tutor ${demoRecord.teacherName} rejected for student ${demoRecord.studentName}. Re-searching tutors.`, role, demoRecord.enquiryId, "Matching");
-      addNotification("Demo Rejected", `Tutor rejected for ${demoRecord.studentName}. Suggested next best tutors.`, 'matching');
+      addNotification("Demo Rejected", `Tutor rejected. Suggested next best tutors.`, 'matching');
     }
-
-    setData(prev => ({
-      ...prev,
-      demos: updatedDemos,
-      enquiries: updatedEnquiries,
-      students: updatedStudents,
-      revenueRecords: updatedRevenue,
-      teachers: updatedTeachers
-    }));
   };
 
   // Send WhatsApp message in chat UI
@@ -500,28 +578,40 @@ export const AppProvider = ({ children }) => {
       status: 'sent'
     };
 
-    const currentChats = data.chats[phoneKey] || [];
-    
-    setData(prev => ({
-      ...prev,
-      chats: {
+    setData(prev => {
+      const thread = prev.chats[phoneKey] || [];
+      const updatedChats = {
         ...prev.chats,
-        [phoneKey]: [...currentChats, newMsg]
-      }
-    }));
+        [phoneKey]: [...thread, newMsg]
+      };
 
-    // Find and update matching enquiry or student history
-    const matchingEnq = data.enquiries.find(e => e.phone.replace(/\s+/g, '') === phoneKey);
-    if (matchingEnq) {
-      matchingEnq.communicationHistory.push({
-        id: `comm-msg-${Date.now()}`,
-        type: 'WhatsApp',
-        direction: 'Outbound',
-        summary: text.length > 50 ? `${text.slice(0, 50)}...` : text,
-        timestamp: new Date().toISOString()
+      const updatedEnquiries = prev.enquiries.map(e => {
+        if (e.phone.replace(/\s+/g, '') === phoneKey) {
+          return {
+            ...e,
+            communicationHistory: [
+              ...e.communicationHistory,
+              {
+                id: `comm-msg-${Date.now()}`,
+                type: 'WhatsApp',
+                direction: 'Outbound',
+                summary: text.length > 50 ? `${text.slice(0, 50)}...` : text,
+                timestamp: new Date().toISOString()
+              }
+            ]
+          };
+        }
+        return e;
       });
-    }
 
+      return {
+        ...prev,
+        enquiries: updatedEnquiries,
+        chats: updatedChats
+      };
+    });
+
+    const matchingEnq = data.enquiries.find(e => e.phone.replace(/\s+/g, '') === phoneKey);
     logActivity("Message Sent", `Outbound WhatsApp chat sent to ${phone}: "${text.slice(0, 30)}..."`, role, matchingEnq?.id || 'GEN', "Communications");
 
     // Simulate auto-read and response after 2 seconds for a magical micro-interaction!
@@ -552,16 +642,34 @@ export const AppProvider = ({ children }) => {
             status: 'read'
           };
           thread.push(reply);
+
+          const updatedEnquiries = prev.enquiries.map(e => {
+            if (e.phone.replace(/\s+/g, '') === phoneKey) {
+              return {
+                ...e,
+                communicationHistory: [
+                  ...e.communicationHistory,
+                  {
+                    id: `comm-msg-in-${Date.now()}`,
+                    type: 'WhatsApp',
+                    direction: 'Inbound',
+                    summary: reply.text,
+                    timestamp: new Date().toISOString()
+                  }
+                ]
+              };
+            }
+            return e;
+          });
           
-          if (matchingEnq) {
-            matchingEnq.communicationHistory.push({
-              id: `comm-msg-in-${Date.now()}`,
-              type: 'WhatsApp',
-              direction: 'Inbound',
-              summary: reply.text,
-              timestamp: new Date().toISOString()
-            });
-          }
+          return {
+            ...prev,
+            enquiries: updatedEnquiries,
+            chats: {
+              ...prev.chats,
+              [phoneKey]: thread
+            }
+          };
         }
         
         return {
@@ -632,7 +740,7 @@ export const AppProvider = ({ children }) => {
     if (crmStages.includes(stageName)) return;
     const nextStages = [...crmStages, stageName];
     setCrmStages(nextStages);
-    localStorage.setItem('tuitionution_stages', JSON.stringify(nextStages));
+    localStorage.setItem(`${STORAGE_PREFIX}_stages`, JSON.stringify(nextStages));
     logActivity("Stage Added", `New CRM pipeline stage "${stageName}" added by Admin`, role, 'STG', "CRM");
   };
 
@@ -640,7 +748,7 @@ export const AppProvider = ({ children }) => {
     if (!newName || crmStages.includes(newName)) return;
     const nextStages = crmStages.map(s => s === oldName ? newName : s);
     setCrmStages(nextStages);
-    localStorage.setItem('tuitionution_stages', JSON.stringify(nextStages));
+    localStorage.setItem(`${STORAGE_PREFIX}_stages`, JSON.stringify(nextStages));
     setData(prev => {
       if (!prev) return prev;
       const updatedEnqs = prev.enquiries.map(e => e.status === oldName ? { ...e, status: newName } : e);
@@ -652,7 +760,7 @@ export const AppProvider = ({ children }) => {
   const deleteCrmStage = (stageName) => {
     const nextStages = crmStages.filter(s => s !== stageName);
     setCrmStages(nextStages);
-    localStorage.setItem('tuitionution_stages', JSON.stringify(nextStages));
+    localStorage.setItem(`${STORAGE_PREFIX}_stages`, JSON.stringify(nextStages));
     const fallback = nextStages.includes('New') ? 'New' : nextStages[0] || 'Closed';
     setData(prev => {
       if (!prev) return prev;
@@ -693,6 +801,12 @@ export const AppProvider = ({ children }) => {
     addNotification("Enquiry Moved", `${enqId} transitioned to ${nextStatus}`, 'enquiry');
   };
 
+  const logout = () => {
+    setIsLoggedIn(false);
+    localStorage.removeItem(`${STORAGE_PREFIX}_logged_in`);
+    showToast("Logged out successfully!", "info");
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -725,6 +839,7 @@ export const AppProvider = ({ children }) => {
         toasts,
         showToast,
         removeToast,
+        logout,
         
         // Actions
         addEnquiry,
@@ -750,7 +865,7 @@ export const AppProvider = ({ children }) => {
               <div className="absolute inset-0 rounded-full border-4 border-zinc-800"></div>
               <div className="absolute inset-0 rounded-full border-4 border-t-emerald-500 animate-spin"></div>
             </div>
-            <p className="text-sm font-medium text-zinc-400">Initializing TuitionUtion SaaS Suite...</p>
+            <p className="text-sm font-medium text-zinc-400">Initializing {BRAND_CONFIG.appName} SaaS Suite...</p>
           </div>
         </div>
       )}

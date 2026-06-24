@@ -16,7 +16,7 @@ export default function RolePermissions() {
     { key: "export", label: "Export Financial Reports" },
     { key: "assign", label: "Assign Tutors to Enquiries" },
     { key: "approve", label: "Approve Tutor Credentials" },
-    { key: "messaging", label: "Send Outbound WhatsApps" },
+    { key: "messaging", label: "Send Outbound Notifications" },
     { key: "revenue", label: "Access Commission Ledgers" }
   ];
 

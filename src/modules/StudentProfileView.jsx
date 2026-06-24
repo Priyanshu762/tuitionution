@@ -107,7 +107,7 @@ export default function StudentProfileView() {
                 <span className="font-bold text-zinc-800 dark:text-zinc-250 mt-0.5 block">{student.parentName}</span>
               </div>
               <div>
-                <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">WhatsApp Number</span>
+                <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Mobile Number</span>
                 <span className="font-semibold text-indigo-500 block mt-0.5">{student.phone}</span>
               </div>
               <div>

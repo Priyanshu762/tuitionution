@@ -1,4 +1,5 @@
 // Seedable random helper to keep data consistent on hot reload
+import { BRAND_CONFIG } from '../config/branding';
 let seed = 42;
 function random() {
   const x = Math.sin(seed++) * 10000;
@@ -71,7 +72,7 @@ export function generateMockData() {
     teachers.push({
       id: `T-${1000 + i}`,
       name,
-      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@tuitionution.com`,
+      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${BRAND_CONFIG.domain}`,
       phone: `+91 9${randomRange(1000, 9999)} ${randomRange(10000, 99999)}`,
       whatsapp: `+91 9${randomRange(1000, 9999)} ${randomRange(10000, 99999)}`,
       gender,
@@ -233,8 +234,8 @@ export function generateMockData() {
       {
         id: `m-init-${enq.id}`,
         sender: 'system',
-        type: 'whatsapp',
-        text: `Hello ${enq.parentName}, thank you for contacting TuitionUtion. We have received your enquiry for ${enq.studentName} (Class: ${enq.classLevel}, Subject: ${enq.subject}). A counselor will contact you shortly.`,
+        type: 'sms',
+        text: `Hello ${enq.parentName}, thank you for contacting ${BRAND_CONFIG.appName}. We have received your enquiry for ${enq.studentName} (Class: ${enq.classLevel}, Subject: ${enq.subject}). A counselor will contact you shortly.`,
         timestamp: new Date(new Date(enq.dateCreated).getTime() + 5 * 60 * 1000).toISOString(),
         status: 'read'
       }
@@ -242,7 +243,7 @@ export function generateMockData() {
 
     enq.communicationHistory.push({
       id: `comm-1-${enq.id}`,
-      type: 'WhatsApp',
+      type: 'SMS',
       direction: 'Outbound',
       summary: 'Automated Welcome Message Sent',
       timestamp: new Date(new Date(enq.dateCreated).getTime() + 5 * 60 * 1000).toISOString()
@@ -261,7 +262,7 @@ export function generateMockData() {
       chats[phoneKey].push({
         id: `m-search-${enq.id}`,
         sender: 'counselor',
-        type: 'whatsapp',
+        type: 'sms',
         text: `Dear ${enq.parentName}, as discussed, we are currently screening the best matching home/online tutors for ${enq.subject} (${enq.classLevel}). We will share profiles shortly.`,
         timestamp: contactTime,
         status: 'read'
@@ -301,7 +302,7 @@ export function generateMockData() {
         chats[phoneKey].push({
           id: `m-demo-${enq.id}`,
           sender: 'system',
-          type: 'whatsapp',
+          type: 'sms',
           text: `Demo Class Scheduled!\n\nTutor: ${teacher.name} (${teacher.rating} ⭐)\nSubject: ${enq.subject}\nDate: ${demoObj.date}\nTime: ${demoObj.time}\nMode: ${demoObj.mode}\n\nOur coordinator will follow up post demo.`,
           timestamp: scheduleTime.toISOString(),
           status: 'read'
@@ -365,9 +366,9 @@ export function generateMockData() {
     { type: "Teacher Assigned", desc: (e, t) => `Teacher ${t.name} assigned to enquiry ${e.id}` },
     { type: "Demo Scheduled", desc: (e, t) => `Demo scheduled with teacher ${t.name} for student ${e.studentName}` },
     { type: "Demo Completed", desc: (e, t) => `Demo class completed by ${t.name} for ${e.studentName}` },
-    { type: "Student Joined", desc: (e) => `Student ${e.studentName} officially joined under TuitionUtion` },
+    { type: "Student Joined", desc: (e) => `Student ${e.studentName} officially joined under ${BRAND_CONFIG.appName}` },
     { type: "Commission Deducted", desc: (e) => `Platform commission of ₹${(e.budget * 0.5).toLocaleString()} processed for ${e.studentName}` },
-    { type: "Message Sent", desc: (e) => `WhatsApp notifications dispatched to parent of ${e.studentName}` }
+    { type: "Message Sent", desc: (e) => `SMS notifications dispatched to parent of ${e.studentName}` }
   ];
 
   // We loop through our data and build explicit audit records
@@ -465,7 +466,7 @@ export function generateMockData() {
   const fillerTypes = ["Document Uploaded", "Profile Verified", "Call Logged", "Message Sent", "Backup Generated"];
   const fillerDescs = [
     "Tutor profile updated verification credentials",
-    "Sent WhatsApp payment reminders for pending fees",
+    "Sent SMS payment reminders for pending fees",
     "Verified PAN card registry in database",
     "Tutor expressed interest in marketplace enquiry",
     "System completed nocturnal database snapshot backup"

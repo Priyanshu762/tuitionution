@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 import { Badge } from '../components/Common';
+import { BRAND_CONFIG } from '../config/branding';
 import { 
   ArrowLeft, Mail, Phone, MapPin, Calendar, Star, DollarSign, 
   Briefcase, CheckCircle2, UserCheck, ShieldCheck, Clock, FileText, Check, X, Users
@@ -110,7 +111,7 @@ export default function TeacherProfileView() {
               <div>
                 <span className="text-zinc-400 block text-[9px] uppercase tracking-wider">Email Address</span>
                 <span className="font-semibold text-zinc-800 dark:text-zinc-200 block mt-0.5 truncate">
-                  {showContacts ? teacher.email : '••••••••@tuitionution.com'}
+                  {showContacts ? teacher.email : '••••••••@' + BRAND_CONFIG.domain}
                 </span>
               </div>
               <div>

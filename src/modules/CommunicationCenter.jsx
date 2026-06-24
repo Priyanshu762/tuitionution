@@ -1,5 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { AppContext } from '../context/AppContext';
+import { BRAND_CONFIG } from '../config/branding';
 import { 
   Send, Phone, Video, MoreVertical, Search, CheckCheck, Check, Sparkles, MessageSquare, 
   Mail, PhoneCall, AlertCircle, FileText, SendHorizontal
@@ -17,19 +18,19 @@ export default function CommunicationCenter() {
   const templates = [
     {
       title: "Welcome Message",
-      text: "Hello [ParentName], welcome to TuitionUtion! We have registered your enquiry for [StudentName] ([Subject], [Class]). A counselor will call you shortly."
+      text: `Hello [ParentName], welcome to ${BRAND_CONFIG.appName}! We have registered your enquiry for [StudentName] ([Subject], [Class]). A counselor will call you shortly.`
     },
     {
       title: "Demo Scheduled",
-      text: "Dear [ParentName], your demo class for [Subject] is scheduled with Tutor [TutorName] on [Date] at [Time]. Please be ready. Thank you, TuitionUtion."
+      text: `Dear [ParentName], your demo class for [Subject] is scheduled with Tutor [TutorName] on [Date] at [Time]. Please be ready. Thank you, ${BRAND_CONFIG.appName}.`
     },
     {
       title: "Demo Reminder",
-      text: "Reminder: Demo class for [StudentName] ([Subject]) is scheduled today at [Time]. Please click the link to join: tuitionution.com/live-demo"
+      text: `Reminder: Demo class for [StudentName] ([Subject]) is scheduled today at [Time]. Please click the link to join: ${BRAND_CONFIG.domain}/live-demo`
     },
     {
       title: "Fee Collection",
-      text: "Dear [ParentName], the monthly fee of [Budget] is due for [StudentName]'s tuition. Please process the transfer at tuitionution.com/pay. Thank you."
+      text: `Dear [ParentName], the monthly fee of [Budget] is due for [StudentName]'s tuition. Please process the transfer at ${BRAND_CONFIG.domain}/pay. Thank you.`
     }
   ];
 
@@ -135,7 +136,7 @@ export default function CommunicationCenter() {
         <div className="p-4 border-b border-zinc-200 dark:border-zinc-900 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-extrabold text-sm text-zinc-900 dark:text-white">Active Channels</h3>
-            <span className="text-[9px] font-extrabold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 rounded">WhatsApp API</span>
+            <span className="text-[9px] font-extrabold text-zinc-450 dark:text-zinc-500 uppercase tracking-widest bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 rounded">Notification Hub</span>
           </div>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
@@ -189,7 +190,7 @@ export default function CommunicationCenter() {
 
       </div>
 
-      {/* 2. Center: WhatsApp Messages View */}
+      {/* 2. Center: Messages View */}
       <div className="flex-1 flex flex-col bg-zinc-50 dark:bg-zinc-950/20">
         {activeThread ? (
           <>
@@ -255,7 +256,7 @@ export default function CommunicationCenter() {
             <form onSubmit={handleSendMessage} className="p-4 bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-900 flex gap-2 shrink-0">
               <input
                 type="text"
-                placeholder="Type your WhatsApp notification message..."
+                placeholder="Type your outbound notification message..."
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
                 className="flex-1 px-4 py-2 border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 text-xs rounded-lg focus:outline-none focus:border-indigo-500"
@@ -283,7 +284,7 @@ export default function CommunicationCenter() {
             <Sparkles className="w-4 h-4 text-emerald-500 animate-pulse-slow" />
             Template Registry
           </h4>
-          <p className="text-[10px] text-zinc-450 dark:text-zinc-500 mt-1">Select templates to send pre-formatted WhatsApp API triggers.</p>
+          <p className="text-[10px] text-zinc-450 dark:text-zinc-500 mt-1">Select templates to send pre-formatted notification triggers.</p>
         </div>
 
         <div className="space-y-3">

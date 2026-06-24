@@ -1,10 +1,11 @@
 import React, { useContext, useState } from 'react';
 import { AppContext } from '../context/AppContext';
+import { BRAND_CONFIG } from '../config/branding';
 import { SlideOver, Modal, Badge, Timeline } from '../components/Common';
 import { 
   Plus, Search, SlidersHorizontal, User, Phone, MapPin, Sparkles, BookOpen, Clock, 
   HelpCircle, Check, X, ArrowRight, UserPlus, Calendar, ChevronRight, LayoutGrid, 
-  List, Settings2, Trash2, Edit3, Filter, Star, DollarSign, UserCheck
+  List, Settings2, Trash2, Edit3, Filter, Star, DollarSign, UserCheck, Copy
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -63,6 +64,7 @@ export default function EnquiryManager({
 
   // View States
   const [viewMode, setViewMode] = useState('Kanban'); // Kanban or List
+  const [createdShareEnq, setCreatedShareEnq] = useState(null);
   const [stageModalOpen, setStageModalOpen] = useState(false);
   const [newStageName, setNewStageName] = useState('');
   const [renameTarget, setRenameTarget] = useState(null);
@@ -156,7 +158,9 @@ export default function EnquiryManager({
     }
     const created = addEnquiry(newEnq);
     setShowCreateModal(false);
-    if (created) navigate('/enquiries/' + created.id);
+    if (created) {
+      setCreatedShareEnq(created);
+    }
     
     setNewEnq({
       studentName: '',
@@ -200,8 +204,11 @@ export default function EnquiryManager({
     };
 
     const created = addEnquiry(quickObj);
-    if (created && stageName !== 'New') {
-      moveEnquiry(created.id, stageName);
+    if (created) {
+      if (stageName !== 'New') {
+        moveEnquiry(created.id, stageName);
+      }
+      setCreatedShareEnq(created);
     }
 
     setQuickAddName('');
@@ -1354,7 +1361,7 @@ export default function EnquiryManager({
 
             {/* COMMUNICATIONS HISTORY */}
             <div className="space-y-3">
-              <h4 className="text-xs font-extrabold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">WhatsApp & Outreach Log</h4>
+              <h4 className="text-xs font-extrabold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Outreach & Communications Log</h4>
               <Timeline items={selectedEnquiry.communicationHistory} />
             </div>
 
@@ -1599,6 +1606,83 @@ export default function EnquiryManager({
           </div>
 
         </div>
+      </Modal>
+
+      {/* DETAILS SHARE / CLIPBOARD MODAL */}
+      <Modal isOpen={!!createdShareEnq} onClose={() => setCreatedShareEnq(null)} title="Enquiry Registered Successfully">
+        {createdShareEnq && (() => {
+          const messageText = `*New Tuition Enquiry Received!* 📚✨
+
+*Enquiry ID:* ${createdShareEnq.id}
+*Student Name:* ${createdShareEnq.studentName}
+*Parent Name:* ${createdShareEnq.parentName || 'N/A'}
+*Class/Level:* ${createdShareEnq.classLevel} (${createdShareEnq.board})
+*Subject:* ${createdShareEnq.subject}
+*Preferred Mode:* ${createdShareEnq.mode}
+*Monthly Budget:* ₹${createdShareEnq.budget ? createdShareEnq.budget.toLocaleString() : 'N/A'}/mo
+*Preferred Timing:* ${createdShareEnq.preferredTiming || 'N/A'}
+*Location:* ${createdShareEnq.location || 'N/A'}
+*Contact Number:* ${createdShareEnq.phone}
+*Operational Notes:* ${createdShareEnq.notes || 'None'}
+
+_${BRAND_CONFIG.appName} Matching Engine_`;
+
+          const cleanPhone = createdShareEnq.phone.replace(/\D/g, '');
+          const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+          const waUrl = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(messageText)}`;
+
+          return (
+            <div className="space-y-4 text-left text-xs">
+              <p className="text-zinc-550 dark:text-zinc-400">
+                Tuition enquiry registered successfully! You can copy the formatted details below.
+              </p>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-extrabold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider block">Details Preview</label>
+                <textarea
+                  readOnly
+                  rows="10"
+                  value={messageText}
+                  className="w-full px-3 py-2 text-xs border border-zinc-200 dark:border-zinc-800 rounded-lg outline-none bg-zinc-50 dark:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300 font-mono text-[11px] resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(messageText);
+                    showToast("Details copied to clipboard!", "success");
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-lg font-bold text-xs transition-all cursor-pointer col-span-2"
+                >
+                  <Copy className="w-4 h-4 text-zinc-400" />
+                  Copy Details
+                </button>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5 border-t border-zinc-100 dark:border-zinc-900/60">
+                <button
+                  type="button"
+                  onClick={() => setCreatedShareEnq(null)}
+                  className="px-4 py-2 border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+                >
+                  Dismiss
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreatedShareEnq(null);
+                    navigate('/enquiries/' + createdShareEnq.id);
+                  }}
+                  className="px-4 py-2 bg-indigo-650 hover:bg-indigo-600 text-white rounded-lg text-xs font-semibold shadow-md transition-all"
+                >
+                  View Full Profile
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </Modal>
 
     </div>

@@ -1,5 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { AppContext } from '../context/AppContext';
+import { BRAND_CONFIG } from '../config/branding';
 import { 
   FileText, Upload, ShieldAlert, CheckCircle2, Eye, Download, Search, AlertCircle 
 } from 'lucide-react';
@@ -134,7 +135,7 @@ export default function DocumentUpload() {
                 <div className="absolute inset-0 bg-dots opacity-20"></div>
 
                 <div className="flex justify-between items-center text-[10px] text-zinc-400">
-                  <span>TuitionUtion Registry</span>
+                  <span>{BRAND_CONFIG.appName} Registry</span>
                   <span>{activeDoc.version}</span>
                 </div>
 

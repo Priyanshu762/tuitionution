@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
+import { BRAND_CONFIG } from '../config/branding';
 import { 
   DollarSign, FileText, ArrowUpRight, TrendingUp, Download, PieChart, Info 
 } from 'lucide-react';
@@ -24,7 +25,7 @@ export default function RevenueManager() {
     : 6500;
 
   const handleExport = (format) => {
-    showToast(`Successfully generated and exported ${format} file: tuitionution_revenue_report.${format.toLowerCase()}`, 'success');
+    showToast(`Successfully generated and exported ${format} file: ${BRAND_CONFIG.appName.toLowerCase()}_revenue_report.${format.toLowerCase()}`, 'success');
   };
 
   return (
@@ -101,7 +102,7 @@ export default function RevenueManager() {
           <div>
             <h4 className="font-extrabold text-indigo-700 dark:text-indigo-400">Commission Rule: 50% of First Month Fee</h4>
             <p className="text-zinc-550 dark:text-zinc-400 mt-0.5 leading-snug">
-              When a demo trial completes and the parent accepts the tutor, TuitionUtion deducts 50% of the student's first month budget as placement service commission. All subsequent monthly tuition billing cycles are paid in full to the tutor.
+              When a demo trial completes and the parent accepts the tutor, {BRAND_CONFIG.appName} deducts 50% of the student's first month budget as placement service commission. All subsequent monthly tuition tuition billing cycles are paid in full to the tutor.
             </p>
           </div>
         </div>
